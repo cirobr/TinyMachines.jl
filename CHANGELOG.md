@@ -1,3 +1,6 @@
+### v0.6.1
+* Simplified compat in Projects.toml
+
 ### v0.6.0
 * Compat Julia 1-10 - 1.14 pre.
 * unets: dropouts removed from skip path.
