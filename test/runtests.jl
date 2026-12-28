@@ -12,7 +12,6 @@ x5 = randn(Float32, (256,256,5,1))
     include("./misc-tests.jl")
 
     include("./activationlayers-tests.jl")
-    # include("./convlayers-tests.jl")
     include("./espblocks-tests.jl")
     include("./irblocks-tests.jl")
 

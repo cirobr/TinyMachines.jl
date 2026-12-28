@@ -8,12 +8,10 @@ function BRB(
     ch_exp = ch_in * t
 
     return Chain(
-        # Conv1(ch_in, ch_exp),
         Conv((1,1), ch_in=>ch_exp; init=kaiming_normal(), bias=false),
         BatchNorm(ch_exp, activation), # bias=false in prior conv
         DepthwiseConv((3,3), ch_exp=>ch_exp; stride=stride, pad=SamePad(), init=kaiming_normal(), bias=false),
         BatchNorm(ch_exp, activation), # bias=false in prior conv
-        # Conv1(ch_exp, ch_out)
         Conv((1,1), ch_exp=>ch_out; init=kaiming_normal()),
     )
 end

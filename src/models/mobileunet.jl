@@ -30,7 +30,6 @@ function mobileunet(
 
     # encoder (MobileNetV2 feature extractor)
     d1 = Chain(
-        # Conv3(ch_in, 32; stride=2),
         Conv((3,3), ch_in=>32; stride=2, pad=SamePad(), init=kaiming_normal(), bias=false),
         BatchNorm(32, activation), # bias=false in prior conv
         IRB1(32, 16, activation; t=1),
@@ -57,7 +56,6 @@ function mobileunet(
         IRB2(96, 160, activation; t=t),
         Chain([IRB1(160, 160, activation; t=t) for _ in 1:2]...),
         IRB1(160, 320, activation; t=t),
-        # Conv1(320, 1280),
         Conv((1,1), 320=>1280; init=kaiming_normal(), bias=false),
         BatchNorm(1280, activation), # bias=false in prior conv
     )
@@ -83,7 +81,7 @@ function mobileunet(
     eds     = Chain(ed1=ed1, ed2=ed2, ed3=ed3, ed4=ed4, ed5=ed5)
     dds     = Chain(dd1=dd1, dd2=dd2, dd3=dd3, dd4=dd4)
 
-    return mobileunet(encoder, upconvs, decoder, eds, dds)
+    return mobileunet(encoder, upconvs, decoder, eds, dds) # struct output
 end
 
 

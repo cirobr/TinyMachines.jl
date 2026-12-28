@@ -15,12 +15,11 @@ import Flux:
     @layer
 
 include("functions/misc.jl")                # miscellaneous functions
-# include("functions/convlayers.jl")         # convolutional layers (custom conv + activation)
 include("functions/activationlayers.jl")    # activation layers (prelu)
-include("functions/unet-blocks.jl")
 include("functions/ir-blocks.jl")           # bottleneck inverted residual blocks
-include("functions/mobileunet-blocks.jl")
-include("functions/esp-blocks.jl")
+include("functions/esp-blocks.jl")          # efficient spatial pyramid blocks
+include("functions/unet-blocks.jl")         # u-net convenience blocks
+include("functions/mobileunet-blocks.jl")   # mobile-unet convenience blocks
 
 # models
 const defaultChannels = [64, 128, 256, 512, 1024]

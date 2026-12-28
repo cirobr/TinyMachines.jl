@@ -58,7 +58,7 @@ function unet5(
     eds = Chain(ed1=ed1, ed2=ed2, ed3=ed3, ed4=ed4, ed5=ed5)
     dds = Chain(dd1=dd1, dd2=dd2, dd3=dd3, dd4=dd4)
 
-    return unet5(encoder, upconvs, decoder, eds, dds)   # struct output
+    return unet5(encoder, upconvs, decoder, eds, dds) # struct output
 end
 
 

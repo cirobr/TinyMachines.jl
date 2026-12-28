@@ -53,7 +53,7 @@ function unet4(
     eds = Chain(ed1=ed1, ed2=ed2, ed3=ed3, ed4=ed4)
     dds = Chain(dd1=dd1, dd2=dd2, dd3=dd3)
 
-    return unet4(encoder, upconvs, decoder, eds, dds)   # struct output
+    return unet4(encoder, upconvs, decoder, eds, dds) # struct output
 end
 
 

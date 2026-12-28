@@ -13,9 +13,8 @@ function ESPEncoderStage1(ch_in::Int = 3; activation = "prelu", edrop = 0.0)
 
     ds1 = MeanPool((3, 3); stride=2, pad=1)
     e1 = Chain(
-        # Conv3(ch_in, 16; stride=2),
-        Conv((3,3), ch_in=>16; stride=2, pad=SamePad(), init=kaiming_normal(), bias=false),
-        BatchNorm(16), # bias=false in prior conv
+        Conv((3,3), ch_in=>16; stride=2, pad=SamePad(), init=kaiming_normal()),
+        BatchNorm(16),
         act_16
     )
     fusion1 = Chain(BatchNorm(19), act_19)
@@ -99,9 +98,7 @@ function (m::ESPEncoderStage3)((prev_drop, x))
 end
 
 
-# ─────────────────────────────────────────────────────────────
-# Encoder = Chain of the three stages
-# ─────────────────────────────────────────────────────────────
+# encoder = chain of the three stages
 function ESPNetEncoder(
     ch_in::Int = 3;
     activation = "prelu",
@@ -117,9 +114,7 @@ function ESPNetEncoder(
 end
 
 
-# ─────────────────────────────────────────────────────────────
 # Full model (encoder is now the Chain above)
-# ─────────────────────────────────────────────────────────────
 struct espnet
     encoder::Chain          # Chain(stage1, stage2, stage3)
     bridge1::Conv
@@ -152,19 +147,16 @@ function espnet(
     act_ch_out = activation == "prelu" ? PReLU(ch_out)     : activation
     act_2c     = activation == "prelu" ? PReLU(2 * ch_out) : activation
 
-    bridge1 = Conv((1,1), 19=>ch_out; init=kaiming_normal())#Conv1(19,  ch_out)
-    bridge2 = Conv((1,1), 131=>ch_out; init=kaiming_normal())#Conv1(131, ch_out)
-    bridge3 = Conv((1,1), 256=>ch_out; init=kaiming_normal())#Conv1(256, ch_out)
+    bridge1 = Conv((1,1), 19=>ch_out; init=kaiming_normal())
+    bridge2 = Conv((1,1), 131=>ch_out; init=kaiming_normal())
+    bridge3 = Conv((1,1), 256=>ch_out; init=kaiming_normal())
 
-    # d3_up = ConvTr2(ch_out, ch_out)
     d3_up = ConvTranspose((2,2), ch_out=>ch_out; stride=2, pad=SamePad(), init=kaiming_normal())
 
     d2_deep = if ch_out < 5
         Chain(
             BatchNorm(2 * ch_out), act_2c,
-            # Conv1(2 * ch_out, ch_out),
             Conv((1,1), 2*ch_out=>ch_out; init=kaiming_normal()),
-            # Conv3(ch_out, ch_out),
             Conv((3,3), ch_out=>ch_out; pad=SamePad(), init=kaiming_normal()),
             BatchNorm(ch_out), act_ch_out,
         )
@@ -176,18 +168,17 @@ function espnet(
     end
 
     d2_up = Chain(
-        # ConvTr2(ch_out, ch_out),
         ConvTranspose((2,2), ch_out=>ch_out; stride=2, pad=SamePad(), init=kaiming_normal()),
         BatchNorm(ch_out),
         act_ch_out
     )
+
     d1_conv = Chain(
-        # Conv1(2 * ch_out, ch_out),
         Conv((1,1), 2*ch_out=>ch_out; init=kaiming_normal()),
         BatchNorm(ch_out),
         act_ch_out
     )
-    # d1_up = ConvTr2(ch_out, ch_out)
+
     d1_up = ConvTranspose((2,2), ch_out=>ch_out; stride=2, pad=SamePad(), init=kaiming_normal())
 
     dds = Chain(
@@ -196,7 +187,7 @@ function espnet(
     )
 
     return espnet(encoder, bridge1, bridge2, bridge3,
-                  d3_up, d2_deep, d2_up, d1_conv, d1_up, dds)
+                  d3_up, d2_deep, d2_up, d1_conv, d1_up, dds) # struct output
 end
 
 function (m::espnet)(x)
