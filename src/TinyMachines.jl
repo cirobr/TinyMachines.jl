@@ -14,12 +14,13 @@ import Flux:
     SamePad, kaiming_normal, rand32,
     @layer
 
-include("functions/misc.jl")               # miscellaneous functions
-include("functions/convlayers.jl")         # convolutional layers (custom conv + activation)
-include("functions/activationlayers.jl")   # activation layers (prelu)
-include("functions/unet_blocks.jl")
-include("functions/mobileunet_blocks.jl")
-include("functions/espmodules.jl")         # esp modules
+include("functions/misc.jl")                # miscellaneous functions
+# include("functions/convlayers.jl")         # convolutional layers (custom conv + activation)
+include("functions/activationlayers.jl")    # activation layers (prelu)
+include("functions/unet-blocks.jl")
+include("functions/ir-blocks.jl")           # bottleneck inverted residual blocks
+include("functions/mobileunet-blocks.jl")
+include("functions/esp-blocks.jl")
 
 # models
 const defaultChannels = [64, 128, 256, 512, 1024]
