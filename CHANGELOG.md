@@ -1,3 +1,6 @@
+### v0.7.0
+* Models refactored for simplification and speed.
+
 ### v0.6.1
 * Simplified compat in Projects.toml
 
