@@ -10,7 +10,7 @@ function BRB(
     return Chain(
         Conv((1,1), ch_in=>ch_exp; init=kaiming_normal()),
         BatchNorm(ch_exp, activation),
-        DepthwiseConv((3,3), ch_exp=>ch_exp; stride=stride, pad=SamePad(), init=kaiming_normal()),
+        DepthwiseConv((3,3), ch_exp=>ch_exp; stride=stride, pad=1, init=kaiming_normal()),
         BatchNorm(ch_exp, activation),
         Conv((1,1), ch_exp=>ch_out; init=kaiming_normal()),
     )

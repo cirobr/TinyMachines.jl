@@ -13,7 +13,7 @@ function ESPEncoderStage1(ch_in::Int = 3; activation = "prelu", edrop = 0.0)
 
     ds1 = MeanPool((3, 3); stride=2, pad=1)
     e1 = Chain(
-        Conv((3,3), ch_in=>16; stride=2, pad=SamePad(), init=kaiming_normal()),
+        Conv((3,3), ch_in=>16; stride=2, pad=1, init=kaiming_normal()),
         BatchNorm(16),
         act_16
     )
@@ -157,7 +157,7 @@ function espnet(
         Chain(
             BatchNorm(2 * ch_out), act_2c,
             Conv((1,1), 2*ch_out=>ch_out; init=kaiming_normal()),
-            Conv((3,3), ch_out=>ch_out; pad=SamePad(), init=kaiming_normal()),
+            Conv((3,3), ch_out=>ch_out; pad=1, init=kaiming_normal()),
             BatchNorm(ch_out), act_ch_out,
         )
     else

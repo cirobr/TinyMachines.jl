@@ -13,7 +13,7 @@ end
 
 function DownSampler(ch_in::Int, ch_out::Int; activation = identity)
     if ch_out < 5   # fallback channels
-        c1 = Conv((3,3), ch_in=>ch_out; stride=2, pad=SamePad(), init=kaiming_normal())
+        c1 = Conv((3,3), ch_in=>ch_out; stride=2, pad=1, init=kaiming_normal())
         act = (activation == "prelu" ? PReLU(ch_out) : activation)
         return Chain(c1, BatchNorm(ch_out), act)
     end
@@ -21,8 +21,8 @@ function DownSampler(ch_in::Int, ch_out::Int; activation = identity)
     n  = ch_out ÷ 5
     n1 = ch_out - 4 * n
     
-    c1  = Conv((3,3), ch_in=>n; stride=2, pad=SamePad(), init=kaiming_normal())
-    d1  = Conv((3,3), n=>n1; pad=SamePad(), init=kaiming_normal())
+    c1  = Conv((3,3), ch_in=>n; stride=2, pad=1, init=kaiming_normal())
+    d1  = Conv((3,3), n=>n1; pad=1, init=kaiming_normal())
     d2  = Conv((3,3), n=>n;  pad=SamePad(), init=kaiming_normal(), dilation=2)
     d4  = Conv((3,3), n=>n;  pad=SamePad(), init=kaiming_normal(), dilation=4)
     d8  = Conv((3,3), n=>n;  pad=SamePad(), init=kaiming_normal(), dilation=8)
@@ -72,7 +72,7 @@ end
 function ESPModule(ch_in::Int, ch_out::Int; add::Bool = true, activation = identity)
     if ch_out < 5   # fallback channels
         c   = Conv((1,1), ch_in=>ch_out; init=kaiming_normal())
-        d   = Conv((3,3), ch_out=>ch_out; pad=SamePad(), init=kaiming_normal())
+        d   = Conv((3,3), ch_out=>ch_out; pad=1, init=kaiming_normal())
         bn  = BatchNorm(ch_out)
         act = (activation == "prelu" ? PReLU(ch_out) : activation)
         return Chain(c, d, bn, act)
@@ -82,7 +82,7 @@ function ESPModule(ch_in::Int, ch_out::Int; add::Bool = true, activation = ident
     n1 = ch_out - 4 * n
     
     c1  = Conv((1,1), ch_in=>n; init=kaiming_normal())
-    d1  = Conv((3,3), n=>n1; pad=SamePad(), init=kaiming_normal())
+    d1  = Conv((3,3), n=>n1; pad=1, init=kaiming_normal())
     d2  = Conv((3,3), n=>n;  pad=SamePad(), init=kaiming_normal(), dilation=2)
     d4  = Conv((3,3), n=>n;  pad=SamePad(), init=kaiming_normal(), dilation=4)
     d8  = Conv((3,3), n=>n;  pad=SamePad(), init=kaiming_normal(), dilation=8)

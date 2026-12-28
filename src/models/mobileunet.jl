@@ -30,7 +30,7 @@ function mobileunet(
 
     # encoder (MobileNetV2 feature extractor)
     d1 = Chain(
-        Conv((3,3), ch_in=>32; stride=2, pad=SamePad(), init=kaiming_normal()),
+        Conv((3,3), ch_in=>32; stride=2, pad=1, init=kaiming_normal()),
         BatchNorm(32, activation),
         IRB1(32, 16, activation; t=1),
     )
