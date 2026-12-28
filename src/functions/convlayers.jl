@@ -36,15 +36,6 @@ function ConvTr2(ch_in::Int, ch_out::Int, activation::Function=identity)
 end
 
 
-function ConvTr4(ch_in::Int, ch_out::Int, activation::Function=identity)
-    return ConvTranspose((4,4), ch_in => ch_out, activation;
-                        stride=2,
-                        pad=SamePad(),
-                        init=kaiming_normal(),
-    )
-end
-
-
 function DilatedConv3(ch_in::Int, ch_out::Int, activation::Function=identity;
                        stride::Int=1,
                        dilation::Int=1)

@@ -17,8 +17,8 @@ import Flux:
 include("functions/misc.jl")               # miscellaneous functions
 include("functions/convlayers.jl")         # convolutional layers (custom conv + activation)
 include("functions/activationlayers.jl")   # activation layers (prelu)
-include("functions/unetblocks.jl")         # unet blocks
-include("functions/irblocks.jl")           # inverted residual blocks
+include("functions/unet_blocks.jl")
+include("functions/mobileunet_blocks.jl")
 include("functions/espmodules.jl")         # esp modules
 
 # models

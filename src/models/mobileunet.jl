@@ -30,50 +30,51 @@ function mobileunet(
 
     # encoder (MobileNetV2 feature extractor)
     d1 = Chain(
-        Conv3(ch_in, 32; stride=2),
-        BatchNorm(32, activation),
-        IRBlock1(32, 16, activation; t=1),
+        # Conv3(ch_in, 32; stride=2),
+        Conv((3,3), ch_in=>32; stride=2, pad=SamePad(), init=kaiming_normal(), bias=false),
+        BatchNorm(32, activation), # bias=false in prior conv
+        IRB1(32, 16, activation; t=1),
     )
 
     d2 = Chain(
-        IRBlock2(16, 24, activation; t=t),
-        IRBlock1(24, 24, activation; t=t),
+        IRB2(16, 24, activation; t=t),
+        IRB1(24, 24, activation; t=t),
     )
 
     d3 = Chain(
-        IRBlock2(24, 32, activation; t=t),
-        Chain([IRBlock1(32, 32, activation; t=t) for _ in 1:2]...),
+        IRB2(24, 32, activation; t=t),
+        Chain([IRB1(32, 32, activation; t=t) for _ in 1:2]...),
     )
 
     d4 = Chain(
-        IRBlock2(32, 64, activation; t=t),
-        Chain([IRBlock1(64, 64, activation; t=t) for _ in 1:3]...),
-        IRBlock1(64, 96, activation; t=t),
-        Chain([IRBlock1(96, 96, activation; t=t) for _ in 1:2]...),
+        IRB2(32, 64, activation; t=t),
+        Chain([IRB1(64, 64, activation; t=t) for _ in 1:3]...),
+        IRB1(64, 96, activation; t=t),
+        Chain([IRB1(96, 96, activation; t=t) for _ in 1:2]...),
     )
 
     d5 = Chain(
-        IRBlock2(96, 160, activation; t=t),
-        Chain([IRBlock1(160, 160, activation; t=t) for _ in 1:2]...),
-        IRBlock1(160, 320, activation; t=t),
+        IRB2(96, 160, activation; t=t),
+        Chain([IRB1(160, 160, activation; t=t) for _ in 1:2]...),
+        IRB1(160, 320, activation; t=t),
         # Conv1(320, 1280),
         Conv((1,1), 320=>1280; init=kaiming_normal(), bias=false),
         BatchNorm(1280, activation), # bias=false in prior conv
     )
 
     # up-convolutions (paper: k=4, s=2)
-    ct1 = Chain(ConvTr4(1280, 96), BatchNorm(96, activation))
-    ct2 = Chain(ConvTr4(96,   32), BatchNorm(32, activation))
-    ct3 = Chain(ConvTr4(32,   24), BatchNorm(24, activation))
-    ct4 = Chain(ConvTr4(24,   16), BatchNorm(16, activation))
-    ct5 = ConvTr4(16, ch_out)
+    ct1 = CT4BN(1280, 96)
+    ct2 = CT4BN(96, 32)
+    ct3 = CT4BN(32, 24)
+    ct4 = CT4BN(24, 16)
+    ct5 = CT4(16, ch_out) # no bn
 
     # decoder inverted residuals (paper: t=6)
     # after cat: 96+96→192, 32+32→64, 24+24→48, 16+16→32
-    ir1 = IRBlock1(192, 96, activation; t=t)
-    ir2 = IRBlock1(64,  32, activation; t=t)
-    ir3 = IRBlock1(48,  24, activation; t=t)
-    ir4 = IRBlock1(32,  16, activation; t=t)
+    ir1 = IRB1(192, 96, activation; t=t)
+    ir2 = IRB1(64,  32, activation; t=t)
+    ir3 = IRB1(48,  24, activation; t=t)
+    ir4 = IRB1(32,  16, activation; t=t)
 
     # output chains
     encoder = Chain(d1=d1, d2=d2, d3=d3, d4=d4, d5=d5)

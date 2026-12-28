@@ -1,5 +1,18 @@
+# up convolutions
+function CT4(ch_in::Int, ch_out::Int, activation::Function=identity)
+    return ConvTranspose((4,4), ch_in=>ch_out, activation; stride=2, pad=SamePad(), init=kaiming_normal())
+end
+
+function CT4BN(ch_in::Int, ch_out::Int, activation::Function=identity)
+    return Chain(
+        ConvTranspose((4,4), ch_in=>ch_out; stride=2, pad=SamePad(), init=kaiming_normal(), bias=false),
+        BatchNorm(ch_out, activation), # bias=false in prior conv
+    )
+end
+
+
 # inverted bottleneck residual block
-function BRBlock(
+function BRB(
     ch_in::Int, ch_out::Int,   # input/output channels
     activation::Function;      # activation function
     stride::Int,               # stride
@@ -20,7 +33,7 @@ end
 
 
 # irblock stride 1
-function IRBlock1(
+function IRB1(
     ch_in::Int, ch_out::Int,   # input/output channels
     activation::Function;      # activation function
     t::Int                     # BRBlock internal channel expansion factor
@@ -28,17 +41,17 @@ function IRBlock1(
     skipconn = ch_in == ch_out ? identity : Conv((1,1), ch_in=>ch_out; init=kaiming_normal())
     return Parallel(
         +,
-        BRBlock(ch_in, ch_out, activation; stride=1, t=t),
+        BRB(ch_in, ch_out, activation; stride=1, t=t),
         skipconn
     )
 end
 
 
 # irblock stride 2
-function IRBlock2(
+function IRB2(
     ch_in::Int, ch_out::Int,   # input/output channels
     activation::Function;      # activation function
     t::Int                     # BRBlock internal channel expansion factor
 )
-    return BRBlock(ch_in, ch_out, activation; stride=2, t=t)
+    return BRB(ch_in, ch_out, activation; stride=2, t=t)
 end

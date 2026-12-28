@@ -34,7 +34,7 @@ function unet4(
     e3 = MCB(chs[2], chs[3], activation)
     e4 = MCB(chs[3], chs[4], activation)
 
-    # up sampling (paper faithful)
+    # up-sampling
     u3 = UCB(chs[4], chs[3], activation)
     u2 = UCB(chs[3], chs[2], activation)
     u1 = UCB(chs[2], chs[1], activation)
