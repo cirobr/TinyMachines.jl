@@ -28,7 +28,7 @@ function mobileunet(
     dd3 = Dropout(ddrops[3])
     dd4 = Dropout(ddrops[4])
 
-    # ── encoder (MobileNetV2 feature extractor) ──────────────
+    # encoder (MobileNetV2 feature extractor)
     d1 = Chain(
         Conv3(ch_in, 32; stride=2),
         BatchNorm(32, activation),
@@ -56,25 +56,26 @@ function mobileunet(
         IRBlock2(96, 160, activation; t=t),
         Chain([IRBlock1(160, 160, activation; t=t) for _ in 1:2]...),
         IRBlock1(160, 320, activation; t=t),
-        Conv1(320, 1280),
-        BatchNorm(1280, activation),
+        # Conv1(320, 1280),
+        Conv((1,1), 320=>1280; init=kaiming_normal(), bias=false),
+        BatchNorm(1280, activation), # bias=false in prior conv
     )
 
-    # ── up-convolutions (paper: k=4, s=2) ────────────────────
+    # up-convolutions (paper: k=4, s=2)
     ct1 = Chain(ConvTr4(1280, 96), BatchNorm(96, activation))
     ct2 = Chain(ConvTr4(96,   32), BatchNorm(32, activation))
     ct3 = Chain(ConvTr4(32,   24), BatchNorm(24, activation))
     ct4 = Chain(ConvTr4(24,   16), BatchNorm(16, activation))
     ct5 = ConvTr4(16, ch_out)
 
-    # ── decoder inverted residuals (paper: t=6) ──────────────
+    # decoder inverted residuals (paper: t=6)
     # after cat: 96+96→192, 32+32→64, 24+24→48, 16+16→32
     ir1 = IRBlock1(192, 96, activation; t=t)
     ir2 = IRBlock1(64,  32, activation; t=t)
     ir3 = IRBlock1(48,  24, activation; t=t)
     ir4 = IRBlock1(32,  16, activation; t=t)
 
-    # pack into named Chains (unet5 style)
+    # output chains
     encoder = Chain(d1=d1, d2=d2, d3=d3, d4=d4, d5=d5)
     upconvs = Chain(ct1=ct1, ct2=ct2, ct3=ct3, ct4=ct4, ct5=ct5)
     decoder = Chain(ir1=ir1, ir2=ir2, ir3=ir3, ir4=ir4)

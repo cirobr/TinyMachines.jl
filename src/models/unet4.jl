@@ -34,17 +34,17 @@ function unet4(
     e3 = MCB(chs[2], chs[3], activation)
     e4 = MCB(chs[3], chs[4], activation)
 
-    # up convolutions
-    u3 = ConvTr2(chs[4], chs[3], activation)
-    u2 = ConvTr2(chs[3], chs[2], activation)
-    u1 = ConvTr2(chs[2], chs[1], activation)
+    # up sampling (paper faithful)
+    u3 = UCB(chs[4], chs[3], activation)
+    u2 = UCB(chs[3], chs[2], activation)
+    u1 = UCB(chs[2], chs[1], activation)
 
     # decoder
     d3 = CB(chs[4], chs[3], activation)
     d2 = CB(chs[3], chs[2], activation)
     d1 = CB(chs[2], chs[1], activation)
     
-    d0 = Conv1(chs[1], ch_out)
+    d0 = Conv((1,1), chs[1]=>ch_out)
 
     # output chains
     encoder = Chain(e1=e1, e2=e2, e3=e3, e4=e4)
