@@ -96,7 +96,6 @@ Constructors are models which allow access to a multitude of hyperparameters. Ea
 # Both unet5() and unet() calls are the same classic unet
 unet5(3, 1;                               # input/output channels
     activation = relu,                    # activation function
-    alpha = 1,                            # channels divider factor
     edrops = (0.0, 0.0, 0.0, 0.0, 0.0),   # encoder dropout rates
     ddrops = (0.0, 0.0, 0.0, 0.0),        # decoder dropout rates
 )
@@ -105,16 +104,12 @@ unet5(3, 1;                               # input/output channels
 ```
 unet4(3, 1;                               # input/output channels
     activation = relu,                    # activation function
-    alpha = 1,                            # channels divider factor
     edrops = (0.0, 0.0, 0.0, 0.0, 0.0),   # encoder dropout rates
     ddrops = (0.0, 0.0, 0.0, 0.0),        # decoder dropout rates
 )
 ```
 
 Both unet5() and unet() call the same classic U-Net with five encoder/decoder stages, each of them delivering features with respectivelly $[64, 128, 256, 512, 1024]$ channels. unet4() has four encoder/decoder stages and $[64, 128, 256, 512]$ channels.
-
-Argument $alpha$ in unets modulates the number of internal channels proportionally. For instance, $alpha == 2$ delivers $[32, 64, 128, 256, 512]$ channels.
-
 
 ```
 mobileunet(3, 1;                          # input/output channels
