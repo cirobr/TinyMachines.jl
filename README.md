@@ -39,14 +39,6 @@ Reference:
 * "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification" ([arXiv](https://arxiv.org/abs/1502.01852)). Credits: Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun.
 
 
-## Credits
-
-- Julia/Flux implementation: Ciro B. Rosa  
-  GitHub: https://github.com/cirobr  
-  LinkedIn: https://www.linkedin.com/in/cirobrosa/
-- Design assistance and code sketches: Grok (xAI).
-
-
 ## Syntax
 
 With no arguments, all models accept 3-channels Float32 input and deliver 2-channels logits output
@@ -87,6 +79,7 @@ ESPNet(3, 2;               # input/output channels
     activation = "prelu"   # activation function (if "prelu", use between quotes) 
 )
 ```
+
 
 ## Constructors
 
@@ -137,3 +130,11 @@ espnet(3, 1;                              # input/output channels
 ```
 PReLU(64)   # number of channels
 ```
+
+
+## Credits
+
+- Julia/Flux implementation: Ciro B. Rosa  
+  GitHub: https://github.com/cirobr  
+  LinkedIn: https://www.linkedin.com/in/cirobrosa/
+- Design assistance and code sketches: Grok (xAI).
