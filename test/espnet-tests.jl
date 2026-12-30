@@ -27,3 +27,13 @@ fs = Flux.activations(m.encoder, x3)
 @test size(fs[1][1]) == (128,128,19,1) || @error "esp e1 fused"
 @test size(fs[2][1]) == (64,64,131,1)  || @error "esp e2 fused"
 @test size(fs[3])    == (32,32,256,1)  || @error "esp e3 fused"
+
+
+# extra input channels (e.g. wavelet filters concatenated with RGB)
+m = espnet(5, 2)
+yhat = m(x5)
+@test size(yhat) == (256,256,2,1) || @error "espnet ch_in=5 logits error"
+fs = Flux.activations(m.encoder, x5)
+@test size(fs[1][1]) == (128,128,21,1) || @error "esp e1 fused ch_in=5"
+@test size(fs[2][1]) == (64,64,133,1)  || @error "esp e2 fused ch_in=5"
+@test size(fs[3])    == (32,32,256,1)  || @error "esp e3 fused ch_in=5"

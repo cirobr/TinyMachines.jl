@@ -8,8 +8,9 @@ end
 @layer ESPEncoderStage1 trainable=(ds1, e1, fusion1)
 
 function ESPEncoderStage1(ch_in::Int = 3; activation = "prelu", edrop = 0.0)
+    ch_fuse1 = 16 + ch_in
     act_16 = activation == "prelu" ? PReLU(16) : activation
-    act_19 = activation == "prelu" ? PReLU(19) : activation
+    act_fuse1 = activation == "prelu" ? PReLU(ch_fuse1) : activation
 
     ds1 = MeanPool((3, 3); stride=2, pad=1)
     e1 = Chain(
@@ -17,7 +18,7 @@ function ESPEncoderStage1(ch_in::Int = 3; activation = "prelu", edrop = 0.0)
         BatchNorm(16),
         act_16
     )
-    fusion1 = Chain(BatchNorm(19), act_19)
+    fusion1 = Chain(BatchNorm(ch_fuse1), act_fuse1)
     edrop1 = Dropout(edrop)
 
     return ESPEncoderStage1(ds1, e1, fusion1, edrop1)
@@ -42,17 +43,19 @@ struct ESPEncoderStage2
 end
 @layer ESPEncoderStage2 trainable=(ds2, e2_down, e2_deep, fusion2)
 
-function ESPEncoderStage2(; activation = "prelu", alpha2::Int = 2, edrop = 0.0)
-    act_131 = activation == "prelu" ? PReLU(131) : activation
+function ESPEncoderStage2(ch_in::Int = 3; activation = "prelu", alpha2::Int = 2, edrop = 0.0)
+    ch_fuse1 = 16 + ch_in
+    ch_fuse2 = 128 + ch_in
+    act_fuse2 = activation == "prelu" ? PReLU(ch_fuse2) : activation
 
     ds2 = Chain(
         MeanPool((3, 3); stride=2, pad=1),
         MeanPool((3, 3); stride=2, pad=1)
     )
-    e2_down = DownSampler(19, 64; activation=activation)
+    e2_down = DownSampler(ch_fuse1, 64; activation=activation)
     e2_deep = Chain([ESPModule(64, 64; add=true, activation=activation)
                      for _ in 1:alpha2]...)
-    fusion2 = Chain(BatchNorm(131), act_131)
+    fusion2 = Chain(BatchNorm(ch_fuse2), act_fuse2)
     edrop2 = Dropout(edrop)
 
     return ESPEncoderStage2(ds2, e2_down, e2_deep, fusion2, edrop2)
@@ -77,10 +80,11 @@ struct ESPEncoderStage3
 end
 @layer ESPEncoderStage3 trainable=(e3_down, e3_deep, fusion3)
 
-function ESPEncoderStage3(; activation = "prelu", alpha3::Int = 3, edrop = 0.0)
+function ESPEncoderStage3(ch_in::Int = 3; activation = "prelu", alpha3::Int = 3, edrop = 0.0)
+    ch_fuse2 = 128 + ch_in
     act_256 = activation == "prelu" ? PReLU(256) : activation
 
-    e3_down = DownSampler(131, 128; activation=activation)
+    e3_down = DownSampler(ch_fuse2, 128; activation=activation)
     e3_deep = Chain([ESPModule(128, 128; add=true, activation=activation)
                      for _ in 1:alpha3]...)
     fusion3 = Chain(BatchNorm(256), act_256)
@@ -107,8 +111,8 @@ function ESPNetEncoder(
     edrops = (0.0, 0.0, 0.0),
 )
     e1 = ESPEncoderStage1(ch_in; activation, edrop=edrops[1])
-    e2 = ESPEncoderStage2(; activation, alpha2, edrop=edrops[2])
-    e3 = ESPEncoderStage3(; activation, alpha3, edrop=edrops[3])
+    e2 = ESPEncoderStage2(ch_in; activation, alpha2, edrop=edrops[2])
+    e3 = ESPEncoderStage3(ch_in; activation, alpha3, edrop=edrops[3])
 
     return Chain(e1=e1, e2=e2, e3=e3)
 end
@@ -144,11 +148,10 @@ function espnet(
 )
     encoder = ESPNetEncoder(ch_in; activation, alpha2, alpha3, edrops)
 
-    act_ch_out = activation == "prelu" ? PReLU(ch_out)     : activation
-    act_2c     = activation == "prelu" ? PReLU(2 * ch_out) : activation
+    act_2c = activation == "prelu" ? PReLU(2 * ch_out) : activation
 
-    bridge1 = Conv((1,1), 19=>ch_out; init=kaiming_normal())
-    bridge2 = Conv((1,1), 131=>ch_out; init=kaiming_normal())
+    bridge1 = Conv((1,1), (16 + ch_in)=>ch_out; init=kaiming_normal())
+    bridge2 = Conv((1,1), (128 + ch_in)=>ch_out; init=kaiming_normal())
     bridge3 = Conv((1,1), 256=>ch_out; init=kaiming_normal())
 
     d3_up = ConvTranspose((2,2), ch_out=>ch_out; stride=2, pad=SamePad(), init=kaiming_normal())
@@ -158,7 +161,7 @@ function espnet(
             BatchNorm(2 * ch_out), act_2c,
             Conv((1,1), 2*ch_out=>ch_out; init=kaiming_normal()),
             Conv((3,3), ch_out=>ch_out; pad=1, init=kaiming_normal()),
-            BatchNorm(ch_out), act_ch_out,
+            BatchNorm(ch_out), activation == "prelu" ? PReLU(ch_out) : activation,
         )
     else
         Chain(
@@ -170,13 +173,13 @@ function espnet(
     d2_up = Chain(
         ConvTranspose((2,2), ch_out=>ch_out; stride=2, pad=SamePad(), init=kaiming_normal()),
         BatchNorm(ch_out),
-        act_ch_out
+        activation == "prelu" ? PReLU(ch_out) : activation
     )
 
     d1_conv = Chain(
         Conv((1,1), 2*ch_out=>ch_out; init=kaiming_normal()),
         BatchNorm(ch_out),
-        act_ch_out
+        activation == "prelu" ? PReLU(ch_out) : activation
     )
 
     d1_up = ConvTranspose((2,2), ch_out=>ch_out; stride=2, pad=SamePad(), init=kaiming_normal())

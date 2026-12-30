@@ -22,7 +22,7 @@ include("functions/unet-blocks.jl")         # u-net convenience blocks
 include("functions/mobileunet-blocks.jl")   # mobile-unet convenience blocks
 
 # models
-const defaultChannels = [64, 128, 256, 512, 1024]
+const CHS = [64, 128, 256, 512, 1024]
 
 include("models/unet5.jl")
 include("models/unet4.jl")

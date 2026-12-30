@@ -61,10 +61,10 @@ function mobileunet(
     )
 
     # up-convolutions (paper: k=4, s=2)
-    ct1 = CT4BN(1280, 96)
-    ct2 = CT4BN(96, 32)
-    ct3 = CT4BN(32, 24)
-    ct4 = CT4BN(24, 16)
+    ct1 = CT4BN(1280, 96, activation)
+    ct2 = CT4BN(96, 32,   activation)
+    ct3 = CT4BN(32, 24,   activation)
+    ct4 = CT4BN(24, 16,   activation)
     ct5 = CT4(16, ch_out) # no bn
 
     # decoder inverted residuals (paper: t=6)

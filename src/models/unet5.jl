@@ -11,13 +11,9 @@ function unet5(
     ch_in::Int  = 3,                      # input channels
     ch_out::Int = 2;                      # output channels
     activation::Function = relu,          # activation function
-    alpha::Int           = 1,             # channels divider factor
     edrops = (0.0, 0.0, 0.0, 0.0, 0.0),   # dropout rates
     ddrops = (0.0, 0.0, 0.0, 0.0),        # dropout rates
 )
-    # channels
-    chs = defaultChannels .÷ alpha
-
     # dropouts
     ed1 = Dropout(edrops[1])
     ed2 = Dropout(edrops[2])
@@ -31,25 +27,25 @@ function unet5(
     dd4 = Dropout(ddrops[4])
 
     # encoder
-    e1 = CB(ch_in, chs[1], activation)
-    e2 = MCB(chs[1], chs[2], activation)
-    e3 = MCB(chs[2], chs[3], activation)
-    e4 = MCB(chs[3], chs[4], activation)
-    e5 = MCB(chs[4], chs[5], activation)
+    e1 = CB(ch_in,   CHS[1], activation)
+    e2 = MCB(CHS[1], CHS[2], activation)
+    e3 = MCB(CHS[2], CHS[3], activation)
+    e4 = MCB(CHS[3], CHS[4], activation)
+    e5 = MCB(CHS[4], CHS[5], activation)
 
     # up-sampling
-    u4 = UCB(chs[5], chs[4], activation)
-    u3 = UCB(chs[4], chs[3], activation)
-    u2 = UCB(chs[3], chs[2], activation)
-    u1 = UCB(chs[2], chs[1], activation)
+    u4 = UCB(CHS[5], CHS[4], activation)
+    u3 = UCB(CHS[4], CHS[3], activation)
+    u2 = UCB(CHS[3], CHS[2], activation)
+    u1 = UCB(CHS[2], CHS[1], activation)
 
     # decoder
-    d4 = CB(chs[5], chs[4], activation)
-    d3 = CB(chs[4], chs[3], activation)
-    d2 = CB(chs[3], chs[2], activation)
-    d1 = CB(chs[2], chs[1], activation)
+    d4 = CB(CHS[5], CHS[4], activation)
+    d3 = CB(CHS[4], CHS[3], activation)
+    d2 = CB(CHS[3], CHS[2], activation)
+    d1 = CB(CHS[2], CHS[1], activation)
     
-    d0 = Conv((1,1), chs[1]=>ch_out)
+    d0 = Conv((1,1), CHS[1]=>ch_out)
 
     # output chains
     encoder = Chain(e1=e1, e2=e2, e3=e3, e4=e4, e5=e5)
@@ -114,7 +110,6 @@ function UNet5(
         ch_in,
         ch_out;
         activation = activation,
-        alpha = 1,
         edrops = (0.0, 0.0, 0.0, 0.0, 0.5),
         ddrops = (0.0, 0.0, 0.0, 0.0),
     )
