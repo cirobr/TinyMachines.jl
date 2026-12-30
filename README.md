@@ -40,11 +40,11 @@ Reference:
 
 
 ## Credits
-Credits for the original architectures go to the references' authors, as aforementioned.
 
-Credits for the implementations in Julia/Flux go to Ciro B Rosa.
-* GitHub: https://github.com/cirobr
-* LinkedIn: https://www.linkedin.com/in/cirobrosa/
+- Julia/Flux implementation: Ciro B. Rosa  
+  GitHub: https://github.com/cirobr  
+  LinkedIn: https://www.linkedin.com/in/cirobrosa/
+- Design assistance and code sketches: Grok (xAI).
 
 
 ## Syntax
