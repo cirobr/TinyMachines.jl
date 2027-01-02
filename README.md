@@ -55,7 +55,7 @@ model = UNet4(3,5)   # three input channels, five output channels
 ## Models
 
 ```
-# Both UNet5() and UNet() calls are the same classic U-Net
+# Both UNet5() and UNet() calls are the same classic U-Net:
 UNet5(3, 2;                # input/output channels
     activation = relu,     # activation function
 )
@@ -102,7 +102,7 @@ unet4(3, 1;                               # input/output channels
 )
 ```
 
-Both unet5() and unet() call the same classic U-Net with five encoder/decoder stages, each of them delivering features with respectivelly $[64, 128, 256, 512, 1024]$ channels. unet4() has four encoder/decoder stages and $[64, 128, 256, 512]$ channels.
+Both unet5() and unet() call the same classic U-Net with five encoder/decoder stages. unet4() has four encoder/decoder stages.
 
 ```
 mobileunet(3, 1;                          # input/output channels
@@ -114,7 +114,7 @@ mobileunet(3, 1;                          # input/output channels
 ```
 
 ```
-# ConvPReLU is incorporated, no need to pass activation function
+# PReLU is incorporated, no need to use another package:
 espnet(3, 1;                              # input/output channels
     activation = "prelu",                 # activation function (if "prelu", use between quotes)
     alpha2 = 2,                           # expansion factor encoder stage 2

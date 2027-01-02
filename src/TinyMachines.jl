@@ -8,9 +8,8 @@ export PReLU                                    # activation layer
 import Flux
 import Flux:
     Chain, SkipConnection, Parallel, Conv, ConvTranspose, DepthwiseConv,
-    MaxPool, MeanPool, Upsample, 
-    BatchNorm, Dropout,
-    identity, relu, leakyrelu, relu6, σ, sigmoid, softmax,
+    MaxPool, MeanPool, Upsample, BatchNorm, Dropout,
+    identity, relu, relu6, softmax,
     SamePad, kaiming_normal, rand32,
     @layer
 
@@ -22,8 +21,6 @@ include("functions/unet-blocks.jl")         # u-net convenience blocks
 include("functions/mobileunet-blocks.jl")   # mobile-unet convenience blocks
 
 # models
-const CHS = [64, 128, 256, 512, 1024]
-
 include("models/unet5.jl")
 include("models/unet4.jl")
 include("models/mobileunet.jl")

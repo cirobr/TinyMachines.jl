@@ -1,6 +1,7 @@
 using TinyMachines; tm=TinyMachines
 using Test
-using Flux; import Flux: relu
+using Flux
+import Flux: relu
 using Random
 
 Random.seed!(1234)
@@ -9,15 +10,15 @@ x5 = randn(Float32, (256,256,5,1))
 
 @info "TinyMachines.jl tests..."
 @testset "TinyMachines.jl" begin
-    include("./misc-tests.jl")
+    include("misc-tests.jl")
 
-    include("./activationlayers-tests.jl")
-    include("./espblocks-tests.jl")
-    include("./irblocks-tests.jl")
+    include("activationlayers-tests.jl")
+    include("espblocks-tests.jl")
+    include("irblocks-tests.jl")
 
-    include("./espnet-tests.jl")
-    include("./mobileunet-tests.jl")
-    include("./unets-tests.jl")
+    include("espnet-tests.jl")
+    include("mobileunet-tests.jl")
+    include("unets-tests.jl")
 
-    # include("./epoch-tests.jl")
+    # include("epoch-tests.jl")
 end

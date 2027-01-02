@@ -25,22 +25,22 @@ function unet4(
     dd3 = Dropout(ddrops[3])
 
     # encoder
-    e1 = CB(ch_in,   CHS[1], activation)
-    e2 = MCB(CHS[1], CHS[2], activation)
-    e3 = MCB(CHS[2], CHS[3], activation)
-    e4 = MCB(CHS[3], CHS[4], activation)
+    e1 = CB(ch_in, 64, activation)
+    e2 = MCB(64,  128, activation)
+    e3 = MCB(128, 256, activation)
+    e4 = MCB(256, 512, activation)
 
     # up-sampling
-    u3 = UCB(CHS[4], CHS[3], activation)
-    u2 = UCB(CHS[3], CHS[2], activation)
-    u1 = UCB(CHS[2], CHS[1], activation)
+    u3 = UCB(512, 256, activation)
+    u2 = UCB(256, 128, activation)
+    u1 = UCB(128, 64, activation)
 
     # decoder
-    d3 = CB(CHS[4], CHS[3], activation)
-    d2 = CB(CHS[3], CHS[2], activation)
-    d1 = CB(CHS[2], CHS[1], activation)
+    d3 = CB(512, 256, activation)
+    d2 = CB(256, 128, activation)
+    d1 = CB(128, 64, activation)
     
-    d0 = Conv((1,1), CHS[1]=>ch_out)
+    d0 = Conv((1,1), 64=>ch_out)
 
     # output chains
     encoder = Chain(e1=e1, e2=e2, e3=e3, e4=e4)
